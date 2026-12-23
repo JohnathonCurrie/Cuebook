@@ -1,0 +1,17 @@
+app/bin/
+app/obj/
+dist/
+tests/*.log
+tests/*.png
+*.user
+.vs/
+*.exe
+*.pdb
+**/Data/
+preferences.json
+workspace.json
+taste.json
+suggestions.json
+*.bak
+*.tmp
+

@@ -1,0 +1,161 @@
+ON THE DIAL
+A listening exercise and a set of Suno prompts
+
+The 33-second WAV is an original programmed instrumental. It demonstrates
+the choices below. These are prompts to try in Suno, not a transcript of
+a Suno session. The vocal version adds new words and allows more time.
+
+1    LISTEN FOR THE CHANGE
+
+0:00   Old radio. The left and right channels match. Most of the bass and
+       treble are filtered out. A little hiss sits behind the notes.
+0:05   The same musical idea opens into stereo. Listen to the bass return.
+0:10   Guitar chords come closer together. Toms get busier. The tempo
+       stays at 96 BPM. The band stops for one beat just before 0:15.
+0:15   Full band. An electric piano plays the part a singer could take.
+0:19   A short sax phrase answers the electric piano.
+0:20   The sax takes the lead for two bars. The band keeps playing.
+0:25   The opening tune comes back. The sax has finished.
+0:30   The band lands on a final chord and lets it ring.
+
+Which moment would you replay? Try describing it once without naming any
+instruments. For example, "It feels like I stepped into the room at 0:05."
+Then name the change. Here that means wider stereo and more low end.
+
+
+2    INSTRUMENTAL VERSION  /  SIMPLE MODE
+
+Copy the paragraph below as one prompt. For a closer match, attach the
+WAV as a musical reference and ask to keep the melody and timing.
+
+Make a short instrumental soul-pop cue in 4/4 at 96 BPM. Start with two
+bars of electric piano and clean guitar coming through a tiny mono AM
+radio, thin and slightly fuzzy. Repeat the tune in clear, wide stereo
+with warm bass. Build for two bars with increasingly busy toms and
+eighth-note guitar strums. Leave the last beat silent. Bring the band
+back together on beat one. Electric piano plays the hook. At the end of
+the hook a tenor sax answers with three notes, then takes a two-bar solo
+over the same groove. The sax drops out. Electric piano reprises the
+hook and the band lands on one final ringing chord. No vocals.
+
+
+3    VOCAL VERSION  /  ADVANCED OR CUSTOM MODE
+
+Copy the style paragraph and the lyric block into their separate fields.
+Leave Instrumental off. The radio effect belongs to the opening only.
+
+STYLES
+
+Late-night soul-pop, 96 BPM, relaxed 4/4 backbeat. Warm fingerstyle
+electric bass, clean electric guitar, soft electric piano, live drums.
+One close, low, slightly grainy lead voice. Conversational verses just
+behind the beat. The chorus rises into longer, open notes with a quiet
+backing voice answering the lead. Bittersweet but not mournful.
+
+LYRICS
+
+[Intro - spoken through a tiny mono AM radio, faint hiss]
+Wait. Go back a little. There it is.
+
+[Verse 1 - clear full-range stereo, close solo vocal, sparse guitar]
+Your coffee's cold, the tank is low
+The diner sign blinks on and off
+I turn the dial a little slow
+And catch your laugh between the songs
+
+[Pre-Chorus - toms build, muted guitar opens into steady strums]
+I was halfway out of town
+When that sound came rolling round
+
+[Full band stops for one beat]
+
+[Chorus - full band returns, lift the melody and hold the word on]
+Leave it on
+(Leave it on)
+Let the dashboard light your face
+Leave it on
+I can almost see that place
+
+[Instrumental break - warm tenor sax solo for two bars over the groove]
+
+[Final Chorus - sax drops out, lead voice returns with soft harmony]
+Leave it on
+(Leave it on)
+Let the dashboard light your face
+Leave it on
+I can almost see that place
+
+[Outro - guitar alone, let the final chord ring]
+
+
+4    CHANGE ONE THING AT A TIME
+
+For each test, keep both takes. Write down the model and the one change
+you made. If Variety is available, start at zero to keep the style text
+steady. Two takes may still sound very different.
+
+SAX PLACEMENT
+Swap the instrumental break cue for one of these.
+
+[Tenor sax answers the last sung line with three soft notes and stops]
+[Tenor sax repeats the chorus melody alone over bass and drums]
+[Gritty tenor sax climbs into a high sustained note, then cuts off]
+
+If the sax keeps appearing early, make the base song without any sax
+instructions. Add the part to the chosen gap afterward. In 4/4, two bars
+are eight beats. At 96 BPM that's five seconds.
+
+VOCAL DELIVERY
+Keep the words "Leave it on" unchanged. Replace the first chorus cue.
+
+[Chorus - sing each syllable on one note, intimate and almost spoken]
+[Chorus - belt the hook, hold the last vowel with a little rasp]
+[Chorus - a soft rising vocal run on the word on]
+
+RADIO TEXTURE
+Replace just the intro cue. Listen for what gets filtered.
+
+[Spoken intro - thin AM radio voice, mono, faint hiss]
+[Spoken intro - warm cassette tape, gentle pitch wobble, soft treble]
+[Spoken intro - clear band, only the voice is filtered like a phone call]
+
+If the effect lingers, keep the clean song and apply a filter only to the
+intro in an editor. The WAV uses a 420 Hz to 2.85 kHz band-pass, mono,
+gentle distortion and hiss. Those numbers are a mixing recipe for this
+example, not a promise of exact frequency control through a text prompt.
+
+
+5    THREE GENRE EXPERIMENTS
+
+Keep the lyrics. Swap only the Styles paragraph. Compare the same chorus
+in every take. Which part survives the genre change and still works?
+
+SOUTHERN SOUL
+96 BPM, laid-back backbeat, warm electric organ, clean guitar answering
+the singer, round electric bass. A grainy low voice leans behind the beat,
+then pushes into a raw high note on the hook. Small live room.
+
+INDIE ROCK
+96 BPM, straight eighth-note bass, dry snare, palm-muted guitar in the
+verse, wide overdriven chords in the chorus. Understated lead vocal
+opens into a rough double-tracked hook. Short room reverb.
+
+TRIP-HOP
+96 BPM, heavy half-time feel, dusty breakbeat, deep sustained bass,
+muted electric piano and distant guitar swells. Close, breathy vocal
+with a single delayed reply at the end of each phrase. Dark and spacious.
+
+
+6    SAVE WHAT WORKED
+
+Song and version
+Timestamp I replayed
+What I felt or pictured
+What changed just before that moment
+What I would keep
+What I would take out
+Prompt phrase to try again
+Model, settings and result
+
+Distinguish a request for this particular song from a preference that
+keeps showing up across different songs.
