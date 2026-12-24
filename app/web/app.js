@@ -7,15 +7,19 @@ const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${icons[n]||icons.mus
 function btn(action,name,label='',title='',cls='icon') {
   return `<button type="button" class="${cls}" data-a="${esc(action)}" title="${esc(title||label)}" aria-label="${esc(title||label)}">${name?icon(name):''}${label?'<span>'+esc(label)+'</span>':''}</button>`;
 }
-const fresh=()=>({id:crypto.randomUUID(),name:'Untitled song',styles:'',lyrics:'',context:'',cursor:{}});
+const styleLimit=1000;
+const fresh=()=>({id:crypto.randomUUID(),name:'Untitled song',styles:'',lyrics:'',exclude:'',notes:'',context:'',cursor:{}});
+const trialSettings='Style Influence 90% · Weirdness 31% · Variety off · Personalize off · Max Mode on · 3:00';
+const trials={variation:trialSettings,evolving:trialSettings};
 let prefs,ws,taste,draft,inbox=[],dataPath,version,cat='all',query='',current='lib',dialogMode='',timer,update={},wheel;
 let lastFocus,originalForm='';
 const fav=id=>ws.favs.includes(id);
 const save=(key='workspace')=>send('save',key==='workspace'?ws:key==='taste'?taste:prefs,key);
 const score=()=>recommend(taste.entries,draft.context+' '+draft.styles);
-const contextLabel=field=>field==='styles'?'Styles':'Lyrics';
+const fieldNames={styles:'Styles',lyrics:'Lyrics',exclude:'Exclude styles'};
+const contextLabel=field=>fieldNames[field];
 const chapters=[[0,'AM radio','radio'],[5,'Stereo','wide'],[10,'Build','build'],[14.375,'Stop','stop'],[18.8,'Sax fill','fill'],[20,'Solo','solo'],[25,'Return','exit']];
-const featured=['verse','spoken','echo','fill','build','radio','stop','solo'];
+const featured=['evolving','guitarspot','repetition','verse','spoken','echo','fill','build','radio','stop','solo'];
 const tabs=[['lib','library','Techniques'],['build','square-pen','Prompt builder'],['taste','heart','My taste']];
 function notice(text,sticky=false){
   clearTimeout(timer);
@@ -84,7 +88,7 @@ function libraryPage(){
     ${Object.entries(groups).map(([k,[t,i]])=>railItem(k,t,i,library.filter(x=>x.group===k).length)).join('')}
     <footer>${btn('guide','circle-help','Quick guide','Quick guide','')}</footer></aside>
     <div class="page"><div class="content">
-      <div class="between heading"><h1>${groups[cat]?.[0]||(cat==='saved'?'Saved':'Techniques')}</h1>
+      <div class="between heading"><h1>${groups[cat]?.[0]||({saved:'Saved',styles:'Styles',lyrics:'Lyrics & cues'}[cat]||'Techniques')}</h1>
       <label class="search">${icon('search')}<input id="search" type="search" placeholder="Search techniques or sounds" aria-label="Search techniques" value="${esc(query)}"><kbd>Ctrl K</kbd></label></div>
       <div id="results"></div>
     </div></div>`;
@@ -114,12 +118,13 @@ function snip(cue,key){
 function card(item,reason){
   const {id,title,group,desc,cue,field}=item;
   const [category,i,tint]=groups[group];
-  return `<article class="card" style="--tint:${tint}">
+  const longPrompt=cue.length>220;
+  return `<article class="card${longPrompt?' preview':''}" style="--tint:${tint}">
     <div class="top"><button class="title" data-a="detail:${id}" title="How to use ${esc(title)}"><span class="tile">${icon(i)}</span>${esc(title)}</button>
     ${reason?btn('why:'+id,'sparkle','','Recommended · '+reason,'icon rec'):''}
     ${btn('fav:'+id,'bookmark','',fav(id)?'Remove from saved':'Save technique','icon '+(fav(id)?'starred':''))}</div>
     <p>${esc(desc)}</p>${snip(cue,id)}
-    <div class="between actions"><small>${category} · ${contextLabel(field)}</small>${btn('detail:'+id,'chevron-right','How to use','','mini')}</div></article>`;
+    <div class="between actions"><small>${category} · ${contextLabel(field)}</small>${btn('detail:'+id,'chevron-right',longPrompt?'Full prompt & tips':'How to use','','mini')}</div></article>`;
 }
 function empty(i,title,desc,action=''){
   return `<div class="empty">${icon(i)}<h2>${esc(title)}</h2><p>${esc(desc)}</p>${action}</div>`;
@@ -128,13 +133,15 @@ function results(){
   const q=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const related=starterIdeas(query);
   const matches=library.filter(x=>{
-    if(cat==='saved'?!fav(x.id):cat!=='all'&&cat!==x.group)return false;
+    if(cat==='saved'?!fav(x.id):cat!=='all'&&cat!==x.group&&cat!==x.field)return false;
     const text=[x.title,x.desc,x.cue,x.tip,groups[x.group][0],x.group==='form'?'square brackets':x.group==='words'?'round brackets lyrics formatting tricks':x.group==='voice'?'vocal instructions':''].join(' ').toLowerCase();
     return q.every(w=>text.includes(w))||related.includes(x.id);
   });
   const home=!q.length&&cat==='all';
   const recommended=score().filter(x=>x.score>0);
-  const order=home?[...new Set([...recommended.map(x=>x.note.id),...featured])]:related;
+  const order=home||(!q.length&&fieldNames[cat])?[...new Set([...recommended.map(x=>x.note.id),...featured])]:related;
+  const exact=q.length&&matches.find(x=>x.title.toLowerCase()===q.join(' '));
+  if(exact)order.unshift(exact.id);
   if(order.length) matches.sort((a,b)=>(order.includes(a.id)?order.indexOf(a.id):999)-(order.includes(b.id)?order.indexOf(b.id):999));
   if(!home)audio.pause();
   $('#results').innerHTML=(home&&prefs.player?player():'')+
@@ -145,30 +152,58 @@ function results(){
 }
 function detail(x){
   const [group,i,tint]=groups[x.group],source=sources[x.source];
+  const related=[...new Set(Object.values(techniqueSets).filter(ids=>ids.includes(x.id)).flat())].filter(id=>id!==x.id);
   const reason=score().find(r=>r.note.id===x.id&&r.score>0);
   show(x.title,`<div class="row muted">${icon(i)}${group} · Paste into ${contextLabel(x.field)}</div>
   <p>${esc(x.desc)}</p><div style="--tint:${tint}">${snip(x.cue,x.id)}</div>
   <div class="tip">${icon('lightbulb')}<div>${esc(x.tip)}</div></div>
+  ${trials[x.id]?`<div class="trial"><h3>Settings to try · ${x.cue.length} / 1,000 characters</h3><p>${trials[x.id]}</p><small>Set these in Suno. Max Mode costs more credits. Style Influence guides the sound without guaranteeing exact timing.</small>${btn('trial:'+x.id,'plus','Start a new draft','','bordered')}</div>`:''}
   ${reason?`<p class="rec">Recommended because ${esc(reason.reasons.join(' · '))}</p>`:''}
   <small>Example wording to try. Timing and delivery vary across takes.</small>
   <div class="between wrap">${btn('source:'+x.source,'external-link',source[0],'','mini')}${btn('add:'+x.id,'plus','Add to draft','','primary')}</div>
+  ${related.length?`<h3>Related techniques</h3><div class="row wrap">${related.map(id=>btn('detail:'+id,'',byId[id].title,'','chip')).join('')}</div>`:''}
   <hr><h3>How did this work in Suno?</h3>
   <div class="row wrap">${btn('yes:'+x.id,'check','Worked well','','bordered')}${btn('no:'+x.id,'x','Missed the mark','','bordered')}</div>`);
 }
 function updateDraftList(){
   return ws.songs.map(d=>`<button title="${esc(d.name)}" class="saved ${d.id===draft.id?'active':''}" data-a="song:${d.id}">${icon('file-text')}<span>${esc(d.name||'Untitled song')}</span></button>`).join('');
 }
+function startDraft(values={}){
+  draft={...fresh(),...values};
+  ws.songs.unshift(draft);ws.current=draft.id;audio.pause();go('build');$('#name').select();
+}
+function countStyles(){
+  const size=draft.styles.length,extra=size-styleLimit;
+  const count=$('#stylesCount'),copy=$('[data-a="field:styles"]');
+  count.textContent=size.toLocaleString('en-US')+' / 1,000'+(extra>0?' · Trim '+extra:extra===0?' · Full':'');
+  count.classList.toggle('over',extra>0);
+  $('#styles').setAttribute('aria-invalid',extra>0);
+  copy.disabled=extra>0;
+  copy.title=extra>0?'Trim '+extra+' characters to fit Suno. Your full draft is saved.':'Copy Styles';
+}
+function savedLists(){
+  const lists=[...taste.entries,...pending()].filter(n=>n.field==='exclude'&&n.cue&&!n.avoid);
+  show('Exclusion lists',`<p>Choose a list to add to this draft. Existing exclusions stay in place. You can edit the result before copying.</p>
+    ${lists.map(n=>`<h3>${esc(n.note)}</h3><small>${pending().includes(n)?'From chat · ':''}${esc(n.context||'All songs')}</small>${snip(n.cue,'@'+n.uid)}`).join('')}
+    <h3>${byId.novocals.title}</h3>${snip(byId.novocals.cue,'novocals')}
+    <small>Use Save list in the builder to keep your own exclusions in My taste.</small>`);
+}
 function builder(){
   main.innerHTML=`<aside>${btn('new','plus','New draft','','primary')}<div class="label">Your drafts</div><div id="songList">${updateDraftList()}</div><footer>${btn('handoff','messages-square','Discuss in chat','Copy draft and open Codex chat','')}</footer></aside>
   <div class="page"><div class="content stack"><div class="between wrap"><h1>Prompt builder</h1>
-  ${btn('tab:lib','plus','Browse techniques','','bordered')}</div>
+  <div class="row wrap">${btn('duplicate','copy','Duplicate','Make a separate draft for a new take','bordered')}${btn('tab:lib','plus','Browse techniques','','bordered')}</div></div>
   <div class="row wrap"><label class="field grow">Song title<input id="name" value="${esc(draft.name)}" maxlength="100"></label>
   <label class="field grow">Genre or feeling<input id="context" placeholder="e.g. nostalgic blues rock" value="${esc(draft.context)}"></label>
   ${btn('deleteDraft','trash-2','','Delete this draft')}</div>
   <div class="editor">${['styles','lyrics'].map(f=>`<section class="panel"><div class="between"><h2>${f==='styles'?'Styles':'Lyrics & cues'}</h2>${btn('field:'+f,'copy','Copy '+contextLabel(f),'','bordered')}</div>
-  <textarea id="${f}" aria-label="${contextLabel(f)}" placeholder="${f==='styles'?'Genre, mood, tempo, voice and overall sound…':'[Verse 1]&#10;Write the first lines of your song…&#10;&#10;[Chorus]'}">${esc(draft[f])}</textarea>
-  <div class="between"><small id="${f}Count">${draft[f].length} characters</small>${btn('browse:'+f,'plus',f==='styles'?'Find styles':'Find cues','','mini')}</div></section>`).join('')}</div>
+  <textarea id="${f}" aria-label="${contextLabel(f)}" aria-describedby="${f}Count" placeholder="${f==='styles'?'Genre, mood, tempo, voice and overall sound…':'Leave blank for an instrumental, or add lyrics and section cues…'}">${esc(draft[f])}</textarea>
+  <div class="between wrap"><small id="${f}Count">${draft[f].length} characters</small>${btn('browse:'+f,'plus',f==='styles'?'Find styles':'Find cues','','mini')}</div></section>`).join('')}</div>
+  <section class="panel extras"><div class="between wrap"><h2>Exclude styles</h2><div class="row wrap">${btn('lists','bookmark','Saved lists','','mini')}${btn('saveList','plus','Save list','','mini')}${btn('field:exclude','copy','Copy exclusions','','bordered')}</div></div>
+  <textarea id="exclude" aria-label="Exclude styles" placeholder="Sounds to leave out, separated by commas…">${esc(draft.exclude)}</textarea>
+  <label class="field">Settings &amp; listening notes <small>Saved with this draft. Set the controls in Suno yourself.</small>
+  <textarea id="notes" placeholder="Record slider values, what worked and what to change next…">${esc(draft.notes)}</textarea></label></section>
   <div id="suggest"></div></div></div>`;
+  countStyles();
   showSuggestions();
 }
 function showSuggestions(){
@@ -188,14 +223,23 @@ function insert(item){
   const f=item.field,old=draft[f],pos=Math.min(old.length,draft.cursor[f]??old.length);
   const left=old.slice(0,pos),right=old.slice(pos);
   const sep=f==='lyrics'?'\n':', ';
-  const before=left&&!left.endsWith('\n')?(f==='styles'&&/[, ]$/.test(left)?(left.endsWith(',')?' ':''):sep):'';
+  const before=left&&!left.endsWith('\n')?(f!=='lyrics'&&/[, ]$/.test(left)?(left.endsWith(',')?' ':''):sep):'';
   const after=right&&!right.startsWith('\n')&&!right.startsWith(',')?sep:'';
-  draft[f]=left+before+item.cue+after+right;
-  draft.cursor[f]=pos+before.length+item.cue.length+after.length;
+  if(f==='exclude'){
+    const items=new Map();
+    for(const word of (old+','+item.cue).split(',').map(w=>w.trim()).filter(Boolean)){
+      if(!items.has(word.toLowerCase()))items.set(word.toLowerCase(),word);
+    }
+    draft[f]=[...items.values()].join(', ');
+    draft.cursor[f]=draft[f].length;
+  }else{
+    draft[f]=left+before+item.cue+after+right;
+    draft.cursor[f]=pos+before.length+item.cue.length+after.length;
+  }
   if(modal.open)closeModal();
   audio.pause();go('build');
   const field=$('#'+f);field.focus();field.setSelectionRange(draft.cursor[f],draft.cursor[f]);
-  notice('Added to '+contextLabel(f));
+  notice(f==='styles'&&draft.styles.length>styleLimit?'Full draft saved. Trim '+(draft.styles.length-styleLimit)+' characters before copying.':'Added to '+contextLabel(f));
 }
 function pending(){return inbox.filter(n=>!taste.reviewed.includes(n.uid))}
 function noteCard(n,proposed=false){
@@ -223,7 +267,7 @@ function noteForm(n={},proposal=false){
   <label class="field">What stood out?<textarea required name="note" placeholder="I love the silence before the band comes back.">${esc(n.note)}</textarea></label>
   <label class="field">Genre or mood <small>Match any of these words in the draft’s genre or Styles. Leave blank for all songs.</small><input name="context" placeholder="blues, rock" value="${esc(n.context??draft.context)}"></label>
   <label class="field">Prompt wording<textarea name="cue" placeholder="[Full band stops for one beat]">${esc(n.cue)}</textarea></label>
-  <div class="row wrap" id="target">${[['lyrics','Lyrics'],['styles','Styles']].map(([v,l])=>btn('target:'+v,'',l,'','chip '+((n.field||'lyrics')===v?'active':''))).join('')}</div>
+  <div class="row wrap" id="target">${Object.entries(fieldNames).map(([v,l])=>btn('target:'+v,'',l,'','chip '+((n.field||'lyrics')===v?'active':''))).join('')}</div>
   <div class="row wrap" id="use">${[['save','Just remember'],['prefer','Recommend'],['avoid','Avoid']].map(([v,l])=>btn('use:'+v,'',l,'','chip '+((!n.confirmed?'save':n.avoid?'avoid':'prefer')===v?'active':''))).join('')}</div>
   <button class="primary" type="submit">Save note</button></form>`,'note');
   originalForm=noteSnapshot();
@@ -241,8 +285,8 @@ function noteForm(n={},proposal=false){
   };
 }
 function chatRequest(listening){
-  const format='Return proposed listening notes for my review in Cuebook. Write a JSON array to '+dataPath+'\\suggestions.json. Preserve existing suggestions and append objects with unique uid (letters, numbers or hyphens), track (title and timestamp), note (what I liked), context (genre or mood words), field ("styles" or "lyrics"), cue (paste-ready text), avoid (boolean). Ask about my reaction when unclear. Do not edit taste.json.';
-  const text=listening?'Help me understand this track and describe the moment I keep replaying. I will attach the track or name it.': 'Help me refine this Suno draft.\nSong: '+draft.name+'\nMood: '+draft.context+'\nStyles: '+draft.styles+'\nLyrics:\n'+draft.lyrics;
+  const format='Keep Styles within 1,000 characters. Return proposed listening notes for my review in Cuebook. Write a JSON array to '+dataPath+'\\suggestions.json. Preserve existing suggestions and append objects with unique uid (letters, numbers or hyphens), track (title and timestamp), note (what I liked), context (genre or mood words), field ("styles", "lyrics" or "exclude"), cue (paste-ready text), avoid (boolean). Use field "exclude" and avoid false for a list I want to reuse in Exclude styles. Ask about my reaction when unclear. Do not edit taste.json.';
+  const text=listening?'Help me understand this track and describe the moment I keep replaying. I will attach the track or name it.': 'Help me refine this Suno draft.\nSong: '+draft.name+'\nMood: '+draft.context+'\nStyles: '+draft.styles+'\nExclude styles: '+draft.exclude+'\nSettings and notes: '+draft.notes+'\nLyrics:\n'+draft.lyrics;
   show('Discuss in Codex',`<p>Review the message, then copy it and open your linked chat. Paste with Ctrl+V${listening?' and attach the song or name the moment you love':''}.</p><textarea id="request" rows="10" aria-label="Message to copy">${esc(text+'\n\n'+format)}</textarea>${btn('launch','copy','Copy & open chat','','primary')}`);
 }
 function settings(updates=false){
@@ -353,10 +397,17 @@ document.addEventListener('click',e=>{
       $('#sample').innerHTML='<div style="margin-top:12px">'+snip(item.cue,key)+'</div>';break;
     case 'yes':case 'no':
       noteForm({track:draft.name==='Untitled song'?'':draft.name,note:item.title+(act==='yes'?' worked well':' missed the mark'),cue:item.cue,field:item.field,confirmed:true,avoid:act==='no'});break;
-    case 'new':draft=fresh();ws.songs.unshift(draft);ws.current=draft.id;save();render();$('#name').select();break;
+    case 'new':startDraft();break;
+    case 'trial':startDraft({name:item.title,styles:item.cue,context:'EDM, hip-hop, hybrid trap, instrumental',notes:trials[key]});break;
+    case 'duplicate':startDraft({name:(draft.name||'Untitled song').slice(0,93)+' · Copy',styles:draft.styles,lyrics:draft.lyrics,context:draft.context,exclude:draft.exclude,notes:draft.notes});break;
+    case 'lists':savedLists();break;
+    case 'saveList':
+      if(!draft.exclude.trim())notice('Enter some exclusions first.');
+      else noteForm({track:draft.name,note:'Exclusions for '+(draft.name||'this draft'),field:'exclude',cue:draft.exclude,confirmed:true});
+      break;
     case 'song':draft=ws.songs.find(d=>d.id===key);ws.current=key;save();render();break;
     case 'field':if(draft[key].trim())send('copy',draft[key]);else notice('Write something in '+contextLabel(key)+' first.');break;
-    case 'browse':cat=key==='styles'?'style':'form';query='';go('lib');break;
+    case 'browse':cat=key;query='';go('lib');$('#search').focus();break;
     case 'deleteDraft':confirmRemove('Remove this draft?',()=>{
       ws.deleted=draft;ws.songs=ws.songs.filter(d=>d!==draft);if(!ws.songs.length)ws.songs.push(fresh());draft=ws.songs[0];ws.current=draft.id;save();
     });break;
@@ -391,14 +442,15 @@ document.addEventListener('input',e=>{
   const el=e.target,k=el.id;
   if(k==='search'){query=el.value;results();$('.page').scrollTop=0}
   if(k==='seek')audio.currentTime=Number(el.value);
-  if(['name','styles','lyrics','context'].includes(k)){
+  if(['name','styles','lyrics','context','exclude','notes'].includes(k)){
     draft[k]=el.value;
     if(k==='name')$('#songList').innerHTML=updateDraftList();
     if(k==='lyrics'||k==='styles'){
       draft.cursor[k]=el.selectionStart;
-      $('#'+k+'Count').textContent=el.value.length+' characters';
+      if(k==='styles')countStyles();
+      else $('#lyricsCount').textContent=el.value.length+' characters';
     }
-    save();showSuggestions();
+    save();if(k!=='notes'&&k!=='name')showSuggestions();
   }
 });
 document.addEventListener('focusout',e=>{
@@ -414,7 +466,7 @@ modal.oncancel=e=>{e.preventDefault();dismissModal()};
 window.onresize=()=>{if(prefs)resize()};
 function acceptInbox(rows){
   if(!Array.isArray(rows))return notice('Suggestions must be a JSON list.');
-  const valid=rows.filter(n=>n&&typeof n.uid==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(n.uid)&&['track','context','note','cue'].every(k=>typeof n[k]==='string')&&['styles','lyrics'].includes(n.field));
+  const valid=rows.filter(n=>n&&typeof n.uid==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(n.uid)&&['track','context','note','cue'].every(k=>typeof n[k]==='string')&&Object.hasOwn(fieldNames,n.field));
   const next=valid.map(n=>({...n,confirmed:true,avoid:n.avoid===true}));
   if(JSON.stringify(inbox)!==JSON.stringify(next)){
     inbox=next;
@@ -428,6 +480,9 @@ window.chrome.webview.addEventListener('message',({data:m})=>{
     version=m.version;dataPath=m.data;
     prefs={scale:100,player:true,motion:false,chat:'codex://threads/new',...m.prefs};
     ws={songs:[fresh()],favs:[],...m.workspace};
+    for(const song of [...ws.songs,ws.deleted].filter(Boolean)){
+      song.exclude??='';song.notes??='';song.cursor??={};
+    }
     taste={entries:[],reviewed:[],...m.taste};
     draft=ws.songs.find(d=>d.id===ws.current)||ws.songs[0];
     cat=ws.cat||cat;current=ws.tab||current;

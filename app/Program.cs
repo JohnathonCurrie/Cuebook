@@ -46,7 +46,12 @@ internal static class Program
                 else Process.Start(Launcher);
                 return;
             }
+            // The isolated debug profile must never activate a running installed copy.
+#if DEBUG
+            using var mutex = new Mutex(true, @"Local\Cuebook.Test." + Environment.ProcessId, out bool first);
+#else
             using var mutex = new Mutex(true, @"Local\Cuebook.Main", out bool first);
+#endif
             if (!first)
             {
                 foreach (var p in Process.GetProcessesByName("Cuebook"))

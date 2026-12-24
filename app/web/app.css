@@ -89,6 +89,7 @@ code{font:13px/1.55 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhe
 .snip svg{width:16px;height:16px;color:var(--muted)}
 .snip button:last-child{border-left:1px solid var(--edge);border-radius:0;width:41px}
 .snip button:hover svg{color:white}
+.preview .snip code{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
 .actions button,.mini{min-height:26px;padding:2px 4px;font-size:12.5px;color:#bfc1cb}
 .actions svg,.mini svg{width:14px;height:14px}
 .actions{gap:5px}
@@ -104,6 +105,15 @@ code{font:13px/1.55 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhe
 .editor{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr);gap:16px}
 .editor .panel{display:flex;flex-direction:column;gap:14px}
 .editor textarea{height:clamp(205px,31vh,500px);flex:1 1 auto}
+.editor .panel,.extras{min-width:0}
+.extras,.trial{display:grid;gap:12px}
+.extras textarea{min-height:64px;height:78px}
+.trial{background:#15181d;border:1px solid var(--edge);border-radius:10px;padding:14px}
+.trial button{justify-self:start}
+#stylesCount{font-variant-numeric:tabular-nums}
+#stylesCount.over{color:#ffac96;font-weight:650}
+#styles[aria-invalid=true]{border-color:var(--warm)}
+.compact .editor{grid-template-columns:1fr}
 input,textarea{background:#141519;border:1px solid #3b3d45;border-radius:8px;width:100%;padding:10px 12px;min-width:0}
 textarea{resize:vertical;line-height:1.65;min-height:96px}
 input::placeholder,textarea::placeholder{color:#8d919b}

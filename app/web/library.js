@@ -9,6 +9,9 @@ const groups = {
   fix:['Troubleshooting','wrench','#e8bc78']
 };
 const sources = {
+  sliders:['Creative sliders · Suno','https://help.suno.com/en/articles/6141377'],
+  variety:['Variety & Max Mode · Suno','https://help.suno.com/en/articles/13924481'],
+  exclude:['Exclude styles · Suno','https://help.suno.com/en/articles/3161921'],
   cue:['Production cues · Suno','https://help.suno.com/en/articles/15140993'],
   words:['Creator technique · community','https://www.reddit.com/r/SunoAI/comments/1tulmvt/day_9_of_resharing_my_suno_ai_dirty_tricks/'],
   spoken:['Creator technique · community','https://www.reddit.com/r/SunoAI/comments/1qc65rw/best_ways_to_add_spoken_parts_to_songs/'],
@@ -32,7 +35,7 @@ pre|Pre-chorus|Build anticipation just before the hook.|[Pre-Chorus]|Try two sho
 chorus|Chorus|Bring back the central idea and melody.|[Chorus]|Write the actual words again each time. Give your hook space by shortening the line before it.
 post|Post-chorus|Let a short refrain follow the main hook.|[Post-Chorus]|Try a repeated phrase or a wordless melody. A post-chorus works well when the main chorus is dense.
 bridge|Bridge|Introduce a contrast before the final return.|[Bridge]|Change the perspective, chords or vocal texture. Let the final chorus resolve the tension.
-break|Instrumental break|Give the singer a rest while the band plays.|[Instrumental Break]|Place between sung blocks. Keep the song-wide Instrumental toggle off for a song with vocals.
+break|Instrumental break|Give the singer a rest while the band plays.|[Instrumental Break]|Place this between two sung sections in Lyrics. Keep the words before and after the break so the singer has a clear place to return.
 interlude|Interlude|Connect two sections with a musical passage.|[Interlude - piano echoes the verse melody]|A familiar motif connects contrasting sections. Give the lead instrument one clear task.
 breakdown|Breakdown|Strip the arrangement down to its pulse.|[Breakdown - bass and kick only]|Specify what remains. Use this to clear space for a quiet line before the last chorus.
 final|Final chorus|Bring the hook back with extra intensity.|[Final Chorus - layered harmonies, full band]|Repeat the original hook. Change one layer to keep the melody familiar.
@@ -128,4 +131,45 @@ section('fix','lyrics','editor',`
 leak|Sax plays everywhere|Confine a lead part to one gap.|[Instrumental Break - brief sax solo, then return to guitar alone]|Leave sax out of the global Styles field. If it still appears early, add a separate part over selected bars in Studio where available.
 narrate|Speech turns melodic|Break the rhythm of the words.|[Spoken Interlude - dry conversational narration]\nWait. Did you hear that?|Use uneven sentences, avoid rhyming pairs and thin out the backing. Replace just this section if the take is close.|spoken
 `);
+section('parts','styles','glossary',`
+deepguitar|Deep raspy guitar|Give distorted rhythm guitar a deep growl with real weight behind it.|Deep, low-tuned high-gain electric rhythm guitar, thick saturated distortion, rich low-midrange body, deep raspy growling texture, heavy sustained power chords, tightly articulated palm-muted riffs, reinforced by a powerful bass guitar doubling the main riff. Dense, aggressive and full-bodied tone.|High gain gives the guitar its rasp. Low tuning and bass playing the same riff give it weight. If the guitar sounds gritty but thin, keep the bass doubling and let the chords ring between muted hits.
+shortguitar|Deep raspy guitar · short|Add the same guitar tone to a Styles prompt you already like.|Deep low-tuned distorted electric guitar, thick raspy growl, heavy low-midrange saturation, bass-doubled riffs.|Use this version when the genre and groove are already set. Choose one guitar description. Stacking both can give guitar too much space.
+`);
+section('parts','lyrics','cue',`
+guitarentry|Growling guitar entrance|Bring in the guitar and bass together after a quieter passage.|[Deep distorted guitar enters with a thick, low-register growling riff, reinforced by heavy bass]|Place this above the first section that needs weight. For a late entrance, leave guitar out of the opening description.
+guitarbuild|Palm-muted guitar build|Make short, gritty guitar hits build alongside the drums.|[Build-up - aggressive palm-muted guitar chugs, deep raspy distortion, progressively heavier drums]|Palm muting cuts each hit short. Let the chords ring out at the drop so the change feels bigger without speeding up.
+guitardrop|Heavy guitar drop|Open the muted riff into a wall of sustained chords.|[Explosive entrance - massive low-tuned distorted guitars, thick sustained power chords, growling bass locked tightly with the guitar riff]|Place this at the payoff. Keep the preceding bar sparse so the bass and open chords land together.
+guitarbreak|Low guitar break|Give the rhythm guitar a featured passage between sections.|[Instrumental break - heavy melodic rhythm guitar riff, deep saturated distortion, powerful raspy low-end growl, driving bass and drums]|A featured rhythm riff can carry the melody while staying low. Asking for a solo can send the guitar up into a much higher register.
+`);
+section('flow','styles','cue',`
+variation|Instrumental variation|Try a full instrumental prompt with a changing intro and a beat switch under the lead.|150 BPM aggressive electronic hip-hop and hybrid trap instrumental. Open with a dry, looping mouth-like synth chop. Every two bars, change the focus. Filter the chop, punch in a gritty 808, then pull it back for a short, low sax-like synth reply. Build tension on one repeated note. Deep, raspy low-tuned electric guitar takes the lead in short, punchy phrases with breathing space. Hold back the full hip-hop drums and bass until the guitar has had a turn. A low horn fill answers the guitar. Switch the kick and snare pattern while the last guitar note is still ringing. Ride that new groove for eight bars, then bring back the opening chop over heavier bass.|Paste this into Styles and leave Lyrics empty. If you see an Instrumental switch, turn it on. At 150 BPM in 4/4, two bars last about three seconds. The timing is a target. Listen for each sound giving way to the next, then for the guitar carrying across the beat switch.
+onebuild|One-note build|Raise tension while the tempo stays steady.|Repeat one clipped synth note with increasing intensity, opening the filter and building drum rolls, then cut to a sparse lead|The pitch stays fixed while the sound gets brighter and the drums get busier. A sudden thin section can make the lead feel exposed and close.
+beatswitch|Beat switch under a held note|Connect two grooves without stopping the lead.|Switch the kick and snare pattern beneath the last ringing guitar note, keeping the tempo steady and the sustain unbroken|Name what carries on and what changes. With vocals, try switching the drums while the singer holds the last word. Keep the new groove long enough to settle in.
+`);
+section('fx','styles','glossary',`
+mouthchop|Mouth-like synth chop|Open with a repeating sound that resembles mouth percussion.|Dry, percussive synth chops with a vowel-shaped formant filter, looping alone before the filter shifts|A formant filter gives a synth a mouth-like shape. For an instrumental, describe the synth instead of spelling out syllables that could be sung.
+basspunch|Gritty 808 entrance|Give the bass a short spotlight and leave room for a reply.|A deep saturated 808 punches through the sparse intro, then drops out for a brief instrumental reply|The saturation adds a rough edge to the low bass. Pull it away again so its next hit has weight.
+`);
+section('parts','styles','glossary',`
+lowreply|Low sax-like reply|Slip a short, reedy fill into a gap in the lead.|A brief, low baritone sax-like synth fill answers the lead, then falls silent before the beat changes|A fill fits in a gap. A solo takes over the section. For an acoustic sound, swap the synth for a baritone saxophone.
+`);
+section('parts','styles','glossary',`
+guitarspot|Occasional deep guitar|Bring in a heavy guitar for a few phrases and give the lead back to the synth.|Occasional bursts of deep low-tuned distorted electric guitar with a thick raspy growl, heavy low-midrange saturation and bass-doubled riffs, appearing briefly before disappearing completely|Separate tone from role. Keep the low tuning and bass doubling for depth. Specify when the guitar leaves so it can return with impact. For a single entrance, use a section cue instead.
+`);
+section('flow','styles','cue',`
+evolving|Evolving instrumentation|Try a full instrumental with changing lead instruments and short bursts of guitar.|High-velocity aggressive EDM and hip-hop fusion at 150 BPM. Dynamic, constantly evolving instrumental arrangement with contrasting sections. Punchy electronic kicks, rapid trap hi-hat rolls, explosive snare cracks and deeply saturated 808 sub-bass. Rhythmic synth chops, snarling electronic bass, deep brass-like stabs and gritty digital textures alternate as featured instruments. Occasional bursts of deep low-tuned distorted electric guitar with a thick raspy growl, heavy low-midrange saturation and bass-doubled riffs, appearing briefly before disappearing completely. Unexpected beat switches, rhythmic variations, stripped-back breakdowns, dramatic pauses and explosive returns. Introduce fresh musical ideas throughout the entire track. Each returning section features a different lead instrument, altered rhythm or new melodic variation. Cohesive but unpredictable progression. Entirely instrumental.|Leave Lyrics blank and Vocal Gender unset. Use the Instrumental switch if available. Compare the middle and last sections. Does the guitar step aside? Does the beat change when the lead returns?|sliders
+rotate|Trade the lead|Keep a familiar idea while different instruments take turns playing it.|Trade the hook between clipped synths, low brass and short bursts of guitar. Let each lead drop out completely when the next takes over.|Name the sound that leaves as well as the one that enters. Try this when a good guitar tone has taken over the whole song.
+returnchange|Vary the return|Make the later sections develop beyond the intro.|Each time the hook returns, keep its identity but change the drum pattern, featured instrument or melodic phrasing.|Pick the source of repetition first. If the melody is fine, change only the drums. If the rhythm works, pass the hook to another instrument.
+`);
+section('fix','styles','variety',`
+repetition|Too repetitive|Keep the tone you like and vary the arrangement across the whole track.|Contrasting sections with alternating leads, sparse breakdowns, unexpected beat switches and a transformed final return|Change the prompt first and hold the sliders steady. Style Influence guides how closely Suno follows Styles. If the next take still loops, keep the wording and try Weirdness at 50%. Variety can change your style prompt between takes. Leave it off during this comparison.
+`);
+section('fix','exclude','exclude',`
+novocals|Unwanted vocals|Keep the instrumental free of singing and spoken lines.|Vocals, singing, rapping, spoken word, vocal chops, vocal samples, chanting, choir|Use Exclude styles and leave Lyrics blank. A mouth-like synth can give a percussive effect without a singer. Remove these exclusions when you want vocals or background voices.
+`);
+const techniqueSets={
+  guitar:['deepguitar','shortguitar','guitarspot','guitarentry','guitarbuild','guitardrop','guitarbreak'],
+  arrangement:['variation','mouthchop','basspunch','lowreply','onebuild','beatswitch','evolving'],
+  development:['evolving','guitarspot','rotate','returnchange','repetition','novocals']
+};
 const byId=Object.fromEntries(library.map(item=>[item.id,item]));

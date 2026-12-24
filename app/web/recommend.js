@@ -23,6 +23,17 @@ function recommend(notes, context) {
 
 // Starter ideas stay distinct from preferences the listener has confirmed.
 const associations=[
+  [/repetiti|repeating loop|too repetitive|evolving|alternat.*lead|trade the lead/i,techniqueSets.development],
+  [/occasional.*guitar|guitar.*(?:brief|come.*out|disappear|burst)|bursts of.*guitar/i,['guitarspot','shortguitar','rotate']],
+  [/exclu|unwanted vocals|no vocals|without vocals/i,['novocals','evolving']],
+  [/\b(?:variations?|variety|evolving|changing intro|instrumental arrangement)\b/i,techniqueSets.arrangement],
+  [/beat[ -]?switch|switch.*beat|change.*groove|held note/i,['beatswitch','variation']],
+  [/mouth|formant|vowel.shaped/i,['mouthchop','variation']],
+  [/one.note|repeated note/i,['onebuild','variation']],
+  [/808|gritty bass/i,['basspunch','variation']],
+  [/low sax|baritone sax|sax.like|low horn/i,['lowreply','fill']],
+  [/^\s*guitars?\s*$|(?:deep|raspy|gritty|heavy|distort\w*|low.tuned|high.gain).*guitar|guitar.*(?:growl|distort|rasp|grit|chug)|palm.mut/i,techniqueSets.guitar],
+  [/hybrid trap|electronic hip.hop|instrumental/i,['variation','beatswitch']],
   [/sax|horns?|brass/i,['fill','solo','counter','sax']],
   [/radio|lo.fi|old speaker|broadcast/i,['radio','wide','phone']],
   [/tape|retro|vintage|nostalg|vinyl/i,['cassette','vinyl','delay']],
